@@ -523,7 +523,8 @@
   // =========================================================================
   class AudioEngine {
     constructor() {
-      this.players = [new Audio(), new Audio()];
+      const primaryEl = document.getElementById('primary-audio');
+      this.players = [primaryEl || new Audio(), new Audio()];
       this.players.forEach((p, idx) => {
         p.preload = 'auto';
         p.addEventListener('ended', () => this.handleTrackEnded(idx));
@@ -573,21 +574,35 @@
     }
 
     start(files, useDemoPiano) {
-      this.stop();
       this.isPaused = false;
       if (!useDemoPiano && files.length > 0) {
+        const primary = this.players[0];
+        const firstAbsUrl = new URL(files[0].url, window.location.href).href;
+        const alreadyPlayingFirst =
+          primary.src === firstAbsUrl && !primary.paused && primary.currentTime > 0;
+
+        if (!alreadyPlayingFirst) {
+          this.stop();
+        }
+
         this.mode = 'files';
         this.files = files;
         this.trackIdx = 0;
         this.activeIdx = 0;
 
-        // Phát bài đầu tiên trên player 0
-        this.playTrackOnPlayer(this.players[0], this.files[0].url, this.getEffectiveVolume());
+        if (alreadyPlayingFirst) {
+          primary.volume = this.getEffectiveVolume();
+          if (audioUnlockHint) audioUnlockHint.hidden = true;
+        } else {
+          // Phát bài đầu tiên trên player 0
+          this.playTrackOnPlayer(primary, this.files[0].url, this.getEffectiveVolume(), true);
+        }
 
         // Nạp sẵn bài kế tiếp trên player 1 để chuyển bài không bị trễ
         this.preloadNextTrack();
         this.startMonitorLoop();
       } else {
+        this.stop();
         this.mode = 'piano';
         this.startPiano();
       }
@@ -597,18 +612,21 @@
       if (this.mode !== 'files' || this.files.length === 0) return;
       const standby = this.players[1 - this.activeIdx];
       const nextTrackIdx = (this.trackIdx + 1) % this.files.length;
-      const nextUrl = this.files[nextTrackIdx].url;
-      if (standby.src !== nextUrl) {
-        standby.src = nextUrl;
+      const nextAbsUrl = new URL(this.files[nextTrackIdx].url, window.location.href).href;
+      if (standby.src !== nextAbsUrl) {
+        standby.src = this.files[nextTrackIdx].url;
         standby.load();
       }
     }
 
-    playTrackOnPlayer(player, url, volume) {
-      if (player.src !== url) {
+    playTrackOnPlayer(player, url, volume, keepIfSameSrc = false) {
+      const absUrl = new URL(url, window.location.href).href;
+      if (player.src !== absUrl) {
         player.src = url;
+        player.currentTime = 0;
+      } else if (!keepIfSameSrc) {
+        player.currentTime = 0;
       }
-      player.currentTime = 0;
       player.volume = Math.max(0, Math.min(1, volume));
       const playPromise = player.play();
       if (playPromise && typeof playPromise.then === 'function') {
