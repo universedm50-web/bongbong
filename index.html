@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Happy 1st Birthday • Bé Bông</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,300;0,400;0,500;0,600;1,400&family=Dancing+Script:wght@600;700&family=Pacifico&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="state-setup">
+  <!-- =========================================================
+       TRẠNG THÁI 1: SETUP MODAL
+       ========================================================= -->
+  <section id="setup-screen" class="screen setup-screen active" aria-label="Cài đặt trình chiếu">
+    <div class="setup-bg-glow"></div>
+    <div class="setup-card">
+      <div class="setup-header">
+        <span class="setup-pill">✨ Tỷ lệ chuẩn 16:9 • 60FPS Cinema</span>
+        <h1 class="setup-title">Happy 1st Birthday • Bé Bông</h1>
+        <p class="setup-subtitle">
+          Chỉ cần chọn ảnh &amp; nhạc nền — mọi lời chúc, cột mốc và hiệu ứng điện ảnh sẽ tự động chạy hoàn toàn.
+        </p>
+      </div>
+
+      <div class="setup-grid">
+        <!-- Upload Photos -->
+        <div class="upload-box" id="photo-dropzone">
+          <input
+            type="file"
+            id="photo-input"
+            accept="image/jpeg,image/png,image/webp"
+            multiple
+            hidden
+          />
+          <div class="upload-icon">📸</div>
+          <h2>1. Chọn Ảnh Kỷ Niệm</h2>
+          <p>Hỗ trợ JPG, PNG, WEBP (cả ảnh ngang &amp; dọc)</p>
+          <div class="upload-btn-row">
+            <button type="button" class="btn btn-secondary" id="btn-select-photos">
+              Tải Nhiều Ảnh Lên
+            </button>
+            <button type="button" class="btn btn-clear" id="btn-clear-photos" hidden>
+              Xóa tất cả ảnh
+            </button>
+          </div>
+          <div class="file-status" id="photo-status">Chưa có ảnh nào được chọn</div>
+          <div class="thumb-strip" id="thumb-strip" aria-live="polite"></div>
+        </div>
+
+        <!-- Upload Audio -->
+        <div class="upload-box" id="audio-dropzone">
+          <input
+            type="file"
+            id="audio-input"
+            accept="audio/mpeg,audio/wav,audio/mp3,.mp3,.wav"
+            multiple
+            hidden
+          />
+          <div class="upload-icon">🎵</div>
+          <h2>2. Chọn Nhạc Nền</h2>
+          <p>Hỗ trợ nhiều file MP3 / WAV (tự động crossfade 2s)</p>
+          <div class="upload-btn-row">
+            <button type="button" class="btn btn-secondary" id="btn-select-audio">
+              Tải Nhạc Nền Lên
+            </button>
+            <button type="button" class="btn btn-clear" id="btn-clear-audio" hidden>
+              Xóa nhạc
+            </button>
+          </div>
+          <div class="file-status" id="audio-status">
+            Mặc định: Giai điệu Piano nhẹ (Web Audio API)
+          </div>
+          <ul class="audio-list" id="audio-list"></ul>
+        </div>
+      </div>
+
+      <div class="setup-actions">
+        <button type="button" class="btn btn-demo" id="btn-demo">
+          ✨ Dùng bộ ảnh mẫu xem thử
+        </button>
+        <button type="button" class="btn btn-primary" id="btn-to-curtain" disabled>
+          Mở Màn Sân Khấu →
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       TRẠNG THÁI 2: STAGE CURTAIN (MÀN HÌNH MỞ MÀN)
+       ========================================================= -->
+  <section id="curtain-screen" class="screen curtain-screen" aria-label="Màn hình mở màn">
+    <canvas id="curtain-canvas" class="curtain-canvas"></canvas>
+    <div class="curtain-ornament curtain-ornament-tl"></div>
+    <div class="curtain-ornament curtain-ornament-br"></div>
+
+    <div class="curtain-content">
+      <div class="curtain-badge">Sinh Nhật Đầu Tiên • 1 Tuổi</div>
+      <h1 class="curtain-title">Happy 1st Birthday • Bé Bông</h1>
+      <p class="curtain-subtitle">Hành Trình 365 Ngày Yêu Thương Đầu Đời</p>
+
+      <div class="curtain-meta" id="curtain-meta">
+        <span>8 khoảnh khắc</span> • <span>Giai điệu Piano</span>
+      </div>
+
+      <button type="button" class="btn-start-show" id="btn-start-show">
+        <span class="btn-start-glow"></span>
+        <span class="btn-start-text">Bắt Đầu Trình Chiếu</span>
+      </button>
+
+      <button type="button" class="btn-back-setup" id="btn-back-setup">
+        ← Thay đổi ảnh / nhạc
+      </button>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       TRẠNG THÁI 3: HANDS-FREE CINEMA MODE (4 LỚP ĐIỆN ẢNH 16:9)
+       ========================================================= -->
+  <main id="cinema-screen" class="screen cinema-screen" aria-label="Trình chiếu kỷ niệm Bé Bông">
+    <div class="cinema-stage-16-9" id="cinema-stage">
+      <!-- LỚP 1: Dynamic Blur Backdrop (130% scale, blur 30px, -25% brightness, ngược chiều) -->
+      <div class="layer-1-backdrop" id="backdrop-layer">
+        <div class="backdrop-slide" id="backdrop-a"></div>
+        <div class="backdrop-slide" id="backdrop-b"></div>
+        <div class="backdrop-vignette"></div>
+      </div>
+
+      <!-- LỚP 2: HTML5 Canvas 60fps (Bokeh vàng ấm, bong bóng pastel, Soft Confetti) -->
+      <canvas id="cinema-canvas" class="layer-2-canvas"></canvas>
+
+      <!-- Hiệu ứng lóe sáng ấm (Light Bloom) cho Cross-Dissolve -->
+      <div class="light-bloom-overlay" id="light-bloom"></div>
+
+      <!-- LỚP 3: Hero Photo Frame (24px radius, viền vàng champagne, giữ đúng tỷ lệ ảnh ngang/dọc) -->
+      <div class="layer-3-hero">
+        <div class="hero-stage" id="hero-stage">
+          <!-- Hai slot luân phiên để chuyển cảnh mượt 60fps -->
+          <div class="slide-slot" id="slot-a">
+            <div class="photo-frame">
+              <img class="hero-img" alt="Khoảnh khắc Bé Bông" />
+            </div>
+          </div>
+          <div class="slide-slot" id="slot-b">
+            <div class="photo-frame">
+              <img class="hero-img" alt="Khoảnh khắc Bé Bông" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- LỚP 4: Glassmorphism Caption -->
+      <div class="layer-4-overlay">
+        <div class="top-badge">
+          <span class="badge-dot"></span>
+          <span>Bé Bông • Tròn 1 Tuổi</span>
+        </div>
+
+        <div class="caption-glass" id="caption-glass">
+          <p class="caption-text" id="caption-text"></p>
+        </div>
+      </div>
+
+      <!-- Thanh điều khiển ẩn tự động sau 3s không di chuột -->
+      <div class="cinema-controls" id="cinema-controls">
+        <button type="button" class="ctrl-btn" id="btn-play-pause" title="Tạm dừng / Tiếp tục">
+          ⏸
+        </button>
+        <div class="volume-wrap" title="Âm lượng">
+          <span class="vol-icon" id="btn-mute">🔊</span>
+          <input
+            type="range"
+            id="volume-slider"
+            min="0"
+            max="1"
+            step="0.01"
+            value="0.75"
+            aria-label="Âm lượng nhạc nền"
+          />
+        </div>
+        <span class="slide-counter" id="slide-counter">1 / 8</span>
+        <button type="button" class="ctrl-btn" id="btn-fullscreen" title="Toàn màn hình">
+          ⛶
+        </button>
+        <button type="button" class="ctrl-btn" id="btn-exit-cinema" title="Quay lại màn hình chờ">
+          ✕
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
