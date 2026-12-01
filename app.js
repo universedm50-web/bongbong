@@ -1467,6 +1467,13 @@
     // Flip active slots for next transition
     appState.activeSlot = outgoingSlotId;
     appState.activeBackdrop = appState.activeBackdrop === 'a' ? 'b' : 'a';
+
+    // Tải trước ảnh kế tiếp để trình chiếu qua mạng không bị khựng
+    const nextIdx = (index + 1) % appState.photos.length;
+    if (appState.photos[nextIdx]) {
+      const pre = new Image();
+      pre.src = appState.photos[nextIdx].url;
+    }
   }
 
   function scheduleNextSlide(delayMs = SLIDE_DURATION_MS) {
@@ -1600,8 +1607,38 @@
   cinemaScreen.addEventListener('mousedown', resetIdleTimer);
   cinemaScreen.addEventListener('touchstart', resetIdleTimer, { passive: true });
 
-  // Khôi phục ảnh và nhạc đã lưu từ IndexedDB khi tải lại trang
-  (async function restoreSavedMedia() {
+  // Khôi phục dữ liệu khóa cố định trên web (LOCKED_MEDIA) hoặc từ IndexedDB
+  (async function initMedia() {
+    const locked = window.LOCKED_MEDIA;
+    if (locked && locked.locked && Array.isArray(locked.photos) && locked.photos.length > 0) {
+      const captions = assignCaptionsSequentially(locked.photos.length);
+      appState.photos = locked.photos.map((url, idx) => ({
+        url,
+        caption: captions[idx],
+        isDemo: true,
+      }));
+
+      if (Array.isArray(locked.audio) && locked.audio.length > 0) {
+        appState.audioFiles = locked.audio.map((a) => ({
+          name: a.name,
+          url: a.url,
+        }));
+        appState.isDemoAudio = false;
+      }
+
+      // Ẩn nút quay lại chọn ảnh để khóa cố định dữ liệu trên web
+      btnBackSetup.hidden = true;
+      updateCurtainMeta();
+      showScreen(curtainScreen);
+
+      // Tải trước 5 ảnh đầu tiên để bắt đầu trình chiếu mượt ngay lập tức
+      appState.photos.slice(0, 5).forEach((p) => {
+        const pre = new Image();
+        pre.src = p.url;
+      });
+      return;
+    }
+
     const savedPhotos = await MediaStore.load('photos');
     if (Array.isArray(savedPhotos) && savedPhotos.length > 0) {
       const captions = assignCaptionsSequentially(savedPhotos.length);
