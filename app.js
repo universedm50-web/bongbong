@@ -99,6 +99,7 @@
   const volumeSlider = document.getElementById('volume-slider');
   const btnFullscreen = document.getElementById('btn-fullscreen');
   const btnExitCinema = document.getElementById('btn-exit-cinema');
+  const audioUnlockHint = document.getElementById('audio-unlock-hint');
 
   const SLIDE_DURATION_MS = 5500;
   const TRANSITIONS = [
@@ -610,9 +611,38 @@
       player.currentTime = 0;
       player.volume = Math.max(0, Math.min(1, volume));
       const playPromise = player.play();
-      if (playPromise && typeof playPromise.catch === 'function') {
-        playPromise.catch(() => {});
+      if (playPromise && typeof playPromise.then === 'function') {
+        playPromise
+          .then(() => {
+            if (audioUnlockHint) audioUnlockHint.hidden = true;
+          })
+          .catch(() => {
+            this.waitForUserUnlock();
+          });
       }
+    }
+
+    waitForUserUnlock() {
+      if (this._unlockBound) return;
+      this._unlockBound = true;
+      if (audioUnlockHint) audioUnlockHint.hidden = false;
+
+      const unlock = () => {
+        this._unlockBound = false;
+        window.removeEventListener('pointerdown', unlock, true);
+        window.removeEventListener('keydown', unlock, true);
+        window.removeEventListener('touchstart', unlock, true);
+        if (audioUnlockHint) audioUnlockHint.hidden = true;
+        if (this.mode === 'files' && !this.isPaused) {
+          this.players[this.activeIdx].play().catch(() => {});
+        } else if (this.mode === 'piano' && this.audioCtx) {
+          this.audioCtx.resume().catch(() => {});
+        }
+      };
+
+      window.addEventListener('pointerdown', unlock, true);
+      window.addEventListener('keydown', unlock, true);
+      window.addEventListener('touchstart', unlock, true);
     }
 
     startMonitorLoop() {
@@ -1629,15 +1659,19 @@
       // Ẩn nút quay lại chọn ảnh để khóa cố định dữ liệu trên web
       btnBackSetup.hidden = true;
       updateCurtainMeta();
-      showScreen(curtainScreen);
 
       // Tải trước 5 ảnh đầu tiên để bắt đầu trình chiếu mượt ngay lập tức
       appState.photos.slice(0, 5).forEach((p) => {
         const pre = new Image();
         pre.src = p.url;
       });
+
+      // Vào trang web là chạy trình chiếu ngay lập tức, không cần bấm nút
+      startCinemaShow();
       return;
     }
+
+    showScreen(setupScreen);
 
     const savedPhotos = await MediaStore.load('photos');
     if (Array.isArray(savedPhotos) && savedPhotos.length > 0) {

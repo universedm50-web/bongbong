@@ -840,6 +840,29 @@ body {
   transform: translateY(8px);
 }
 
+.audio-unlock-hint {
+  position: absolute;
+  top: 2.4%;
+  right: 3.2%;
+  z-index: 11;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: rgba(28, 19, 14, 0.58);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(247, 231, 206, 0.45);
+  color: var(--pearl-cream);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  animation: pulseHint 2.2s ease-in-out infinite;
+}
+
+@keyframes pulseHint {
+  0%, 100% { opacity: 0.78; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.03); }
+}
+
 /* ---------------------------------------------------------
    CONTROLS BAR (Auto-hide after 3s idle)
    --------------------------------------------------------- */
