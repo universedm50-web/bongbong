@@ -470,7 +470,7 @@ body {
 }
 
 /* =========================================================
-   TRẠNG THÁI 3: HANDS-FREE CINEMA MODE (9:16 DỌC 4 LỚP)
+   TRẠNG THÁI 3: HANDS-FREE CINEMA MODE (2.03m x 1.52m • 4:3)
    ========================================================= */
 .cinema-screen {
   display: flex;
@@ -486,9 +486,9 @@ body {
 
 .cinema-stage-16-9 {
   position: relative;
-  width: min(100vw, calc(100vh * 9 / 16));
-  height: min(100vh, calc(100vw * 16 / 9));
-  aspect-ratio: 9 / 16;
+  width: min(100vw, calc(100vh * 203 / 152));
+  height: min(100vh, calc(100vw * 152 / 203));
+  aspect-ratio: 203 / 152;
   overflow: hidden;
   background: #140e0b;
   box-shadow: 0 0 80px rgba(0, 0, 0, 0.85);
@@ -580,7 +580,7 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 5.5% 2.5% 8.5%;
+  padding: 6.5% 2.5% 9.5%;
   perspective: 1400px;
 }
 
