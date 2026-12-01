@@ -470,7 +470,7 @@ body {
 }
 
 /* =========================================================
-   TRẠNG THÁI 3: HANDS-FREE CINEMA MODE (16:9 4 LỚP)
+   TRẠNG THÁI 3: HANDS-FREE CINEMA MODE (9:16 DỌC 4 LỚP)
    ========================================================= */
 .cinema-screen {
   display: flex;
@@ -486,9 +486,9 @@ body {
 
 .cinema-stage-16-9 {
   position: relative;
-  width: min(100vw, calc(100vh * 16 / 9));
-  height: min(100vh, calc(100vw * 9 / 16));
-  aspect-ratio: 16 / 9;
+  width: min(100vw, calc(100vh * 9 / 16));
+  height: min(100vh, calc(100vw * 16 / 9));
+  aspect-ratio: 9 / 16;
   overflow: hidden;
   background: #140e0b;
   box-shadow: 0 0 80px rgba(0, 0, 0, 0.85);
@@ -580,7 +580,7 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 5.5% 6% 12.5%;
+  padding: 5.5% 2.5% 8.5%;
   perspective: 1400px;
 }
 
@@ -632,10 +632,30 @@ body {
   width: auto;
   height: auto;
   max-width: 100%;
-  max-height: calc(min(100vh, calc(100vw * 9 / 16)) * 0.80);
+  max-height: 100%;
   object-fit: contain;
   will-change: transform;
   transform-origin: center center;
+}
+
+.photo-frame.fit-width {
+  width: 100%;
+  height: auto;
+}
+
+.photo-frame.fit-width .hero-img {
+  width: 100%;
+  height: auto;
+}
+
+.photo-frame.fit-height {
+  height: 100%;
+  width: auto;
+}
+
+.photo-frame.fit-height .hero-img {
+  height: 100%;
+  width: auto;
 }
 
 /* =========================================================
@@ -800,7 +820,7 @@ body {
   -webkit-backdrop-filter: blur(14px);
   border: 1px solid rgba(247, 231, 206, 0.5);
   color: var(--pearl-cream);
-  font-size: clamp(12px, 1.15vw, 15px);
+  font-size: clamp(12px, 1.5vh, 16px);
   font-weight: 500;
   letter-spacing: 0.4px;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
@@ -815,8 +835,8 @@ body {
 }
 
 .caption-glass {
-  max-width: min(82%, 960px);
-  padding: 14px 28px;
+  max-width: 92%;
+  padding: 12px 24px;
   border-radius: 20px;
   background: rgba(34, 22, 15, 0.42);
   backdrop-filter: blur(18px);
@@ -827,7 +847,7 @@ body {
 }
 
 .caption-text {
-  font-size: clamp(15px, 1.75vw, 25px);
+  font-size: clamp(16px, 2.3vh, 26px);
   font-weight: 400;
   line-height: 1.45;
   color: var(--pearl-cream);

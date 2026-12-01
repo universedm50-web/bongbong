@@ -1456,9 +1456,22 @@
     const incomingBd = appState.activeBackdrop === 'a' ? backdropA : backdropB;
     const outgoingBd = appState.activeBackdrop === 'a' ? backdropB : backdropA;
 
-    // Set image & backdrop source
+    // Set image & backdrop source + auto-fit lớn nhất theo tỷ lệ khung 9:16
+    const frameEl = incomingSlot.querySelector('.photo-frame');
     const imgEl = incomingSlot.querySelector('.hero-img');
+    const applyMaxFit = () => {
+      if (!imgEl.naturalWidth || !imgEl.naturalHeight) return;
+      const stageRect = incomingSlot.getBoundingClientRect();
+      if (!stageRect.width || !stageRect.height) return;
+      const imgRatio = imgEl.naturalWidth / imgEl.naturalHeight;
+      const boxRatio = stageRect.width / stageRect.height;
+      frameEl.classList.remove('fit-width', 'fit-height');
+      frameEl.classList.add(imgRatio >= boxRatio ? 'fit-width' : 'fit-height');
+    };
+    frameEl.classList.remove('fit-width', 'fit-height');
+    imgEl.onload = applyMaxFit;
     imgEl.src = photo.url;
+    if (imgEl.complete) applyMaxFit();
     incomingBd.style.backgroundImage = `url("${photo.url}")`;
 
     // Backdrop crossfade
