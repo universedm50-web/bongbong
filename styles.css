@@ -1010,22 +1010,26 @@ body {
    --------------------------------------------------------- */
 .cinema-controls {
   position: absolute;
-  right: 2.5%;
-  bottom: 2.6%;
+  right: 1.4%;
+  bottom: 1%;
   z-index: 10;
   display: inline-flex;
   align-items: center;
-  gap: 10px;
-  padding: 8px 14px;
+  gap: 5px;
+  padding: 4px 8px;
   border-radius: 999px;
-  background: rgba(28, 19, 14, 0.56);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border: 1px solid rgba(247, 231, 206, 0.32);
+  background: rgba(24, 16, 12, 0.52);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(247, 231, 206, 0.28);
   color: var(--pearl-cream);
-  opacity: 1;
+  opacity: 0.75;
   transform: translateY(0);
   transition: opacity 0.45s ease, transform 0.45s ease;
+}
+
+.cinema-controls:hover {
+  opacity: 1;
 }
 
 .cinema-screen.idle .cinema-controls {
@@ -1035,13 +1039,13 @@ body {
 }
 
 .ctrl-btn {
-  width: 32px;
-  height: 32px;
+  width: 24px;
+  height: 24px;
   border-radius: 50%;
   border: none;
   background: rgba(255, 253, 249, 0.14);
   color: var(--pearl-cream);
-  font-size: 14px;
+  font-size: 11px;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
@@ -1056,24 +1060,25 @@ body {
 .volume-wrap {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
 }
 
 .vol-icon {
   cursor: pointer;
-  font-size: 14px;
+  font-size: 12px;
 }
 
 #volume-slider {
-  width: 72px;
+  width: 42px;
+  height: 4px;
   accent-color: var(--pastel-pink);
   cursor: pointer;
 }
 
 .slide-counter {
-  font-size: 12px;
+  font-size: 10.5px;
   color: var(--champagne-gold);
-  padding: 0 4px;
+  padding: 0 2px;
   font-variant-numeric: tabular-nums;
 }
 
